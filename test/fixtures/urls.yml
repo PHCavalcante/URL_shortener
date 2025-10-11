@@ -1,0 +1,17 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  user: one
+  original_url: MyText
+  short_code: MyString
+  visits: 1
+  title: MyString
+  expires_at: 2025-10-10 13:33:31
+
+two:
+  user: two
+  original_url: MyText
+  short_code: MyString
+  visits: 1
+  title: MyString
+  expires_at: 2025-10-10 13:33:31

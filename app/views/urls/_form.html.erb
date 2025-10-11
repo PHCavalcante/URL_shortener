@@ -1,0 +1,81 @@
+<%# app/views/urls/_form.html.erb %>
+<%= form_with model: url, url: urls_path, local: true, class: "space-y-6", method: url.persisted? ? :patch : :post do |f| %>
+  <div>
+    <%= f.label :original_url, "URL original", class: "block text-sm font-medium text-slate-700" %>
+    <div class="mt-1 relative">
+      <%= f.url_field :original_url, placeholder: "https://exemplo.com/alguma-coisa", required: true,
+            class: "block w-full px-3 py-2 border border-slate-200 rounded-md shadow-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-300 text-sm" %>
+
+      <span id="url-valid" class="absolute right-3 top-2.5 text-xs text-emerald-600 hidden">válida</span>
+      <span id="url-invalid" class="absolute right-3 top-2.5 text-xs text-rose-600 hidden">inválida</span>
+    </div>
+    <p class="mt-2 text-xs text-slate-500">Se a URL não contiver esquema (<code>http/https</code>) será assumido <code>https://</code>.</p>
+  </div>
+
+  <div>
+    <%= f.label :title, "Título (opcional)", class: "block text-sm font-medium text-slate-700" %>
+    <div class="mt-1">
+      <%= f.text_field :title, placeholder: "Ex: Materiais da aula", class: "block w-full px-3 py-2 border border-slate-200 rounded-md shadow-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-300 text-sm" %>
+    </div>
+  </div>
+
+  <div>
+    <%= f.label :expires_at, "Data de expiração (opcional)", class: "block text-sm font-medium text-slate-700" %>
+    <div class="mt-1">
+      <%= f.datetime_local_field :expires_at, class: "block w-full px-3 py-2 border border-slate-200 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-slate-300 text-sm" %>
+    </div>
+  </div>
+
+  <div class="flex items-center gap-3">
+    <%= f.submit(url.persisted? ? "Atualizar" : "Encurtar", class: "inline-flex items-center gap-2 px-4 py-2 rounded-md bg-slate-900 text-white text-sm shadow-sm hover:opacity-95") %>
+
+    <%= link_to "Cancelar", urls_path, class: "px-3 py-2 rounded-md border text-sm text-slate-700 bg-white hover:bg-slate-50" %>
+  </div>
+
+  <%# preview do short_url após criação (renderizado quando @url.persisted?) %>
+  <% if url && url.persisted? %>
+    <div class="mt-4 p-3 bg-slate-50 border rounded text-sm">
+      <div class="text-slate-600">Encurtado:</div>
+      <div class="mt-1">
+        <a href="<%= short_url(short_code: url.short_code) %>" target="_blank" rel="noopener" class="text-indigo-600 font-medium"><%= short_url(short_code: url.short_code) %></a>
+      </div>
+    </div>
+  <% end %>
+<% end %>
+
+<script>
+  // Validação simples (feedback visual) para a URL enquanto digita
+  document.addEventListener('DOMContentLoaded', () => {
+    const input = document.querySelector('input[name="url[original_url]"]');
+    const validEl = document.getElementById('url-valid');
+    const invalidEl = document.getElementById('url-invalid');
+
+    if (!input) return;
+
+    function checkUrl(v) {
+      try {
+        // se não tiver esquema, adiciona temporariamente para validar
+        const test = v.match(/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//) ? v : `https://${v}`;
+        const url = new URL(test);
+        return !!url.hostname;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    let timer;
+    input.addEventListener('input', () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        const ok = checkUrl(input.value.trim());
+        if (ok) {
+          validEl.classList.remove('hidden');
+          invalidEl.classList.add('hidden');
+        } else {
+          validEl.classList.add('hidden');
+          invalidEl.classList.remove('hidden');
+        }
+      }, 250);
+    });
+  });
+</script>
